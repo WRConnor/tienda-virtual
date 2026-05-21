@@ -1,0 +1,227 @@
+version: '3.8'
+services:
+
+  eureka-server:
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    ports:
+      - "${EUREKA_PORT}:8761"
+    networks:
+      - tienda-network
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    depends_on:
+      - eureka-server
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_URL}
+    networks:
+      - tienda-network
+
+  cliente-service:
+    build:
+      context: ./cliente-service
+      dockerfile: Dockerfile
+    depends_on:
+     - cliente_db
+     - eureka-server
+    
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_URL}
+      SPRING_DATASOURCE_URL: jdbc:mariadb://cliente_db:3306/${CLIENTE_DB}
+      SPRING_DATASOURCE_USERNAME: ${CLIENTE_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${CLIENTE_DB_PASS}
+    networks:
+      - tienda-network
+
+
+  cliente_db:
+    image: mariadb:10.6
+    container_name: cliente_db
+    environment:
+      MYSQL_DATABASE: ${CLIENTE_DB}
+      MYSQL_USER: ${CLIENTE_DB_USER}
+      MYSQL_PASSWORD: ${CLIENTE_DB_PASS}
+      MARIADB_ROOT_PASSWORD: ${CLIENTE_DB_ROOT_PASS}
+    ports:
+      - "${CLIENTE_DB_PORT}:3306"
+    volumes:
+      - cliente-data:/var/lib/mysql
+    networks:
+      - tienda-network
+      
+  producto-service:
+    build:
+      context: ./producto-service
+      dockerfile: Dockerfile
+    depends_on:
+      - eureka-server
+      - producto_db
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_URL}
+      SPRING_DATASOURCE_URL: jdbc:mariadb://producto_db:3306/${PRODUCTO_DB}
+      SPRING_DATASOURCE_USERNAME: ${PRODUCTO_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${PRODUCTO_DB_PASS}
+    networks:
+      - tienda-network
+
+  producto_db:
+    image: mariadb:10.6
+    container_name: producto_db
+    environment:
+      MYSQL_DATABASE: ${PRODUCTO_DB}
+      MYSQL_USER: ${PRODUCTO_DB_USER}
+      MYSQL_PASSWORD: ${PRODUCTO_DB_PASS}
+      MARIADB_ROOT_PASSWORD: ${PRODUCTO_DB_ROOT_PASS}
+    ports:
+      - "${PRODUCTO_DB_PORT}:3306"
+    volumes:
+      - producto-data:/var/lib/mysql
+    networks:
+      - tienda-network
+
+  proveedor-service:
+    build:
+      context: ./proveedor-service
+      dockerfile: Dockerfile
+    depends_on:
+      - eureka-server
+      - proveedor_db
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_URL}
+      SPRING_DATASOURCE_URL: jdbc:mariadb://proveedor_db:3306/${PROVEEDOR_DB}
+      SPRING_DATASOURCE_USERNAME: ${PROVEEDOR_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${PROVEEDOR_DB_PASS}
+    networks:
+      - tienda-network
+
+  proveedor_db:
+    image: mariadb:10.6
+    container_name: proveedor_db
+    environment:
+      MYSQL_DATABASE: ${PROVEEDOR_DB}
+      MYSQL_USER: ${PROVEEDOR_DB_USER}
+      MYSQL_PASSWORD: ${PROVEEDOR_DB_PASS}
+      MARIADB_ROOT_PASSWORD: ${PROVEEDOR_DB_ROOT_PASS}
+    ports:
+      - "${PROVEEDOR_DB_PORT}:3306"
+    volumes:
+      - proveedor-data:/var/lib/mysql
+    networks:
+      - tienda-network
+
+  usuario-service:
+    build:
+      context: ./usuario-service
+      dockerfile: Dockerfile
+    depends_on:
+      - eureka-server
+      - usuario_db
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_URL}
+      SPRING_DATASOURCE_URL: jdbc:mariadb://usuario_db:3306/${USUARIO_DB}
+      SPRING_DATASOURCE_USERNAME: ${USUARIO_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${USUARIO_DB_PASS}
+    networks:
+      - tienda-network
+
+  usuario_db:
+    image: mariadb:10.6
+    container_name: usuario_db
+    environment:
+      MYSQL_DATABASE: ${USUARIO_DB}
+      MYSQL_USER: ${USUARIO_DB_USER}
+      MYSQL_PASSWORD: ${USUARIO_DB_PASS}
+      MARIADB_ROOT_PASSWORD: ${USUARIO_DB_ROOT_PASS}
+    ports:
+      - "${USUARIO_DB_PORT}:3306"
+    volumes:
+      - usuario-data:/var/lib/mysql
+    networks:
+      - tienda-network
+
+  venta-service:
+    build:
+      context: ./venta-service
+      dockerfile: Dockerfile
+    depends_on:
+      - eureka-server
+      - venta_db
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: ${EUREKA_URL}
+      SPRING_DATASOURCE_URL: jdbc:mariadb://venta_db:3306/${VENTA_DB}
+      SPRING_DATASOURCE_USERNAME: ${VENTA_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${VENTA_DB_PASS}
+    networks:
+      - tienda-network
+
+  venta_db:
+    image: mariadb:10.6
+    container_name: venta_db
+    environment:
+      MYSQL_DATABASE: ${VENTA_DB}
+      MYSQL_USER: ${VENTA_DB_USER}
+      MYSQL_PASSWORD: ${VENTA_DB_PASS}
+      MARIADB_ROOT_PASSWORD: ${VENTA_DB_ROOT_PASS}
+    ports:
+      - "${VENTA_DB_PORT}:3306"
+    volumes:
+      - venta-data:/var/lib/mysql[poig mambo]events {}
+
+    networks:
+      - tienda-network
+
+  frontend1:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: frontend1
+    depends_on:
+      - api-gateway
+    networks:
+      - tienda-network
+
+  frontend2:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: frontend2
+    depends_on:
+      - api-gateway
+    networks:
+      - tienda-network
+
+  nginx-frontend:
+    image: nginx:alpine
+    container_name: nginx-frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./nginx/frontend.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - frontend1
+      - frontend2
+      - api-gateway
+    networks:
+      - tienda-network
+
+networks:
+  tienda-network:
+    driver: bridge
+
+volumes:
+  cliente-data:
+  producto-data:
+  proveedor-data:
+  usuario-data:
+  venta-data:

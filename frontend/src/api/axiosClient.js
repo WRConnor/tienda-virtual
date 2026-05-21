@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosClient = axios.create({
-  baseURL: "/api"
+  baseURL: "http://api-gateway:8080/"
 });
 
 export const api = {
