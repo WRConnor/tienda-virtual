@@ -30,7 +30,7 @@ git status
 
 ```bash
 # Copiar template
-cp .env.example .env
+cp .env
 
 # Editar con tus valores locales
 # Windows: notepad .env

@@ -37,8 +37,6 @@ public class GatewayConfiguration {
                 .uri("lb://proveedor-service"))
             .route("venta-service", r -> r.path("/api/ventas/**")
                 .uri("lb://venta-service"))
-            .route("detalle-venta-service", r -> r.path("/api/detalles-venta/**")
-                .uri("lb://detalle-venta-service"))
             .build();
     }
 }

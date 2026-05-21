@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosClient = axios.create({
-  baseURL: "/api" // proxy al backend
+  baseURL: import.meta.env.VITE_API_BASE_URL // proxy al backend
 });
 
 // INTERCEPTOR JWT
